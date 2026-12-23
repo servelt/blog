@@ -64,6 +64,11 @@ export const profileConfig: ProfileConfig = {
 			iconType: "image",
 			iconSrc: "dreamhack",
 		},
+		{
+			name: "LinkedIn",
+			icon: "fa6-brands:linkedin",
+			url: "https://www.linkedin.com/in/%ED%98%84%EB%B9%88-%EC%97%AC-123299458/",
+		},
 	],
 };
 
