@@ -462,10 +462,6 @@ const bannerOffset =
 				m.decoding = "sync";
 			});
 			card.append(clone);
-			const ring = document.createElement("span");
-			ring.className = "site-entry-layer site-entry-ring";
-			ring.style.transform = "translateZ(.4px)";
-			card.append(ring);
 			const L = (e, k) => e.animate(k, F(T, { easing: "linear" }));
 			L(clone, [
 				{ opacity: 0 },
@@ -485,14 +481,6 @@ const bannerOffset =
 					{ boxShadow: "0 0 0 rgba(180,104,255,0)", offset: 0.6 },
 					{ boxShadow: cs.boxShadow },
 				]);
-			L(ring, [
-				{ opacity: 0, padding: "7px" },
-				{ opacity: 0, offset: 0.42 },
-				{ opacity: 1, padding: "7px", offset: 0.43 },
-				{ opacity: 1, padding: "7px", offset: 0.62 },
-				{ opacity: 0, padding: "0px", offset: 0.97 },
-				{ opacity: 0, padding: "0px" },
-			]);
 			for (const e of [slab, ...edges])
 				L(e, [
 					{ opacity: 1 },
@@ -529,12 +517,11 @@ const bannerOffset =
 			// 정지한 모습이 선명하게 다시 그려질 시간을 준 뒤 실제 사진으로 교체한다
 			await new Promise((r) => setTimeout(r, 60));
 			if (dead) return;
-			// 빛과 테두리는 같은 프레임에 넘기고, 사진의 미세한 선명도 차이만 서서히 잇는다
+			// 빛은 같은 프레임에 넘기고, 사진의 미세한 선명도 차이만 서서히 잇는다
 			clone.getAnimations().forEach((n) => {
 				if (n.effect.getKeyframes().some((k) => k.boxShadow)) n.cancel();
 			});
 			clone.style.boxShadow = "none";
-			clone.style.borderColor = "transparent";
 			target.style.visibility = "";
 			await mover.animate(
 				[{ opacity: 1 }, { opacity: 0 }],

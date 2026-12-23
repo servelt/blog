@@ -202,7 +202,7 @@ const timelineSections = [
 		<div class="about-page">
 			<section class="about-hero">
 				<div class="about-mainbox">
-					<div class="about-avatar">
+					<div class="about-avatar profile-frame">
 						<ImageWrapper src={profileConfig.avatar || ""} alt="Profile Image of the Author" class="h-full w-full"></ImageWrapper>
 					</div>
 					<div class="about-copy">
@@ -357,8 +357,9 @@ const timelineSections = [
 		width: 100%;
 		aspect-ratio: 1.04;
 		overflow: hidden;
-		border: 1px solid rgba(232, 210, 255, 0.28);
-		border-radius: 1rem;
+		/* The avatar is scaled up in the hero, so the frame starts thinner. */
+		--frame-width: 4px;
+		--frame-radius: 13px;
 		box-shadow: 0 0 3.2rem rgba(180, 104, 255, 0.28);
 		transform-origin: 0 0;
 	}
