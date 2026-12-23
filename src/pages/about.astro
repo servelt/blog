@@ -6,17 +6,6 @@ import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { profileConfig } from "../config";
-import { getCategoryList, getSortedPostsList, getTagList } from "../utils/content-utils";
-
-const sortedPostsList = await getSortedPostsList();
-const categoryList = await getCategoryList();
-const tagList = await getTagList();
-
-const aboutStats = [
-	{ label: "Posts", value: sortedPostsList.length, icon: "material-symbols:article-outline-rounded" },
-	{ label: "Categories", value: categoryList.length, icon: "material-symbols:folder-open-outline-rounded" },
-	{ label: "Tags", value: tagList.length, icon: "material-symbols:tag-rounded" },
-];
 
 const timelineSections = [
 	{
@@ -198,7 +187,7 @@ const timelineSections = [
 	},
 ];
 ---
-<MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)} hideSidebar={true} flowContent={true}>
+<MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)} hideSidebar={true}>
 		<div class="about-page">
 			<section class="about-hero">
 				<div class="about-mainbox">
@@ -221,19 +210,6 @@ const timelineSections = [
 				</div>
 			</section>
 			<div class="about-live-stack">
-					<section class="about-stats about-reveal" aria-label="Blog stats">
-						{aboutStats.map((item) => (
-							<div class="about-stat-card">
-								<div class="about-stat-icon">
-									<Icon name={item.icon} class="text-[1.45rem]"></Icon>
-								</div>
-								<div>
-									<div class="about-stat-value">{item.value}</div>
-									<div class="about-stat-label">{item.label}</div>
-								</div>
-							</div>
-						))}
-					</section>
 					<section class="about-intro-card about-reveal">
 						<h2>About Me</h2>
 						<p>보안, 개발을 공부하고 있는 고등학생 Servelt라고 합니다!</p>
@@ -266,25 +242,17 @@ const timelineSections = [
 			linear-gradient(180deg, rgb(5 3 10), rgb(9 5 18) 44%, rgb(4 3 8));
 	}
 
+	/* This element survives page transitions, so its position follows the page content. */
+	html:has(.about-page) #main-panel {
+		position: relative;
+		top: 0;
+		padding-top: var(--main-panel-top);
+	}
+
 	html:has(.about-page) #top-row {
 		position: fixed;
 		inset: 0 0 auto;
 		z-index: 80;
-	}
-
-	/* The fixed navbar covers the page here, so keep its labels readable. */
-	html:has(.about-page) #navbar {
-		position: relative;
-	}
-
-	html:has(.about-page) #navbar::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		border-radius: 0 0 var(--radius-large) var(--radius-large);
-		background: rgb(9 5 18 / 0.94);
-		backdrop-filter: blur(14px);
 	}
 
 	/* The mainbox stays pinned until the cards below reach it. */
@@ -430,51 +398,6 @@ const timelineSections = [
 		color: rgb(255 255 255 / 0.95);
 	}
 
-	.about-stats {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.72rem;
-		margin-top: 0;
-	}
-
-	.about-stat-card {
-		display: flex;
-		align-items: center;
-		gap: 0.68rem;
-		min-height: 4.25rem;
-		border: 1px solid rgba(179, 118, 255, 0.11);
-		border-radius: 0.78rem;
-		padding: 0.78rem 0.85rem;
-		background:
-			linear-gradient(135deg, rgba(156, 88, 230, 0.045), rgba(255, 255, 255, 0.01)),
-			rgba(5, 4, 10, 0.78);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
-	}
-
-	.about-stat-icon {
-		display: grid;
-		width: 2.15rem;
-		height: 2.15rem;
-		place-items: center;
-		border-radius: 0.65rem;
-		color: rgb(205 176 255 / 0.92);
-		background: rgba(116, 72, 174, 0.28);
-	}
-
-	.about-stat-value {
-		color: rgb(255 255 255 / 0.92);
-		font-size: 1.28rem;
-		font-weight: 900;
-		line-height: 1;
-	}
-
-	.about-stat-label {
-		margin-top: 0.16rem;
-		color: rgb(255 255 255 / 0.52);
-		font-size: 0.72rem;
-		font-weight: 800;
-	}
-
 	.about-intro-card,
 	.about-timeline-section {
 		border: 1px solid rgba(179, 118, 255, 0.16);
@@ -488,7 +411,6 @@ const timelineSections = [
 	}
 
 	.about-intro-card {
-		margin-top: 0.72rem;
 		padding: 1.05rem 1.15rem 1.25rem;
 	}
 
@@ -579,10 +501,6 @@ const timelineSections = [
 
 		.about-actions {
 			justify-content: center;
-		}
-
-		.about-stats {
-			grid-template-columns: 1fr;
 		}
 	}
 

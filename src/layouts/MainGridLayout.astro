@@ -23,7 +23,6 @@ interface Props {
 	headings?: MarkdownHeading[];
 	hideSidebar?: boolean;
 	hideToc?: boolean;
-	flowContent?: boolean;
 }
 
 const {
@@ -35,7 +34,6 @@ const {
 	headings = [],
 	hideSidebar = false,
 	hideToc = false,
-	flowContent = false,
 } = Astro.props;
 const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
@@ -66,11 +64,9 @@ const mainPanelTop = siteConfig.banner.enable
 
 <!-- Main content -->
 <div
-    class:list={[
-        "w-full z-30 pointer-events-none",
-        flowContent ? "relative" : "absolute",
-    ]}
-    style={flowContent ? `padding-top: ${mainPanelTop}` : `top: ${mainPanelTop}`}
+    id="main-panel"
+    class="absolute w-full z-30 pointer-events-none"
+    style={`--main-panel-top: ${mainPanelTop}`}
 >
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">

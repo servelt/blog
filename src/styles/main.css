@@ -17,11 +17,9 @@ body {
     .card-base {
         @apply rounded-[var(--radius-large)] overflow-hidden bg-transparent transition;
         position: relative;
-        background:
-            linear-gradient(135deg, rgba(198, 132, 255, 0.055), transparent 16rem),
-            linear-gradient(180deg, rgba(255, 255, 255, 0.026), transparent 8rem);
-        border: 0;
-        border-top: 1px solid rgba(218, 178, 255, 0.13);
+        /* One even fill and a full outline, so every edge stays visible. */
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
         box-shadow: none;
         backdrop-filter: none;
     }
@@ -193,6 +191,7 @@ body {
 }
 
 #navbar .card-base {
+    border-top: 0;
     box-shadow:
         0 12px 42px -36px var(--card-glow-strong),
         inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -235,4 +234,8 @@ body {
         color: var(--codeblock-bg);
     }
   }
+}
+
+#main-panel {
+    top: var(--main-panel-top);
 }
