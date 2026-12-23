@@ -5,10 +5,11 @@ import "@fontsource/roboto/700.css";
 import "../styles/variables.styl";
 import "../styles/global.css";
 import "../styles/markdown-extend.styl";
-import "../styles/site-entry-3d-fix.css";
+import "../styles/site-intro.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
-import ImageWrapper from "@components/misc/ImageWrapper.astro";
+import introLand from "@/assets/images/intro-land.webp";
+import introSky from "@/assets/images/intro-sky.webp";
 import { profileConfig, siteConfig } from "@/config";
 import {
 	BANNER_HEIGHT,
@@ -58,6 +59,12 @@ if (title) {
 
 const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
+
+// Stacked layers that give the intro card its visible thickness.
+const introEdges = Array.from({ length: 15 }, (_, index) => {
+	const k = index / 14;
+	return `transform: translateZ(${index - 16}px); background: linear-gradient(135deg, hsl(280 80% ${62 + k * 30}%), hsl(272 58% ${34 + k * 18}%) 45%, hsl(268 60% ${18 + k * 12}%))`;
+});
 
 // const siteLang = siteConfig.lang.replace('_', '-')
 if (!lang) {
@@ -127,7 +134,6 @@ const bannerOffset =
 		</script>
 		<script is:inline>
 			(() => {
-				const dismissedKey = "__serveltIntroDismissed";
 				const internalNavigationKey = "__serveltInternalNavigation";
 				const internalNavigationWindow = 8000;
 				const navigation = performance.getEntriesByType?.("navigation")?.[0];
@@ -145,7 +151,6 @@ const bannerOffset =
 				} catch {}
 
 				if (shouldSkip) {
-					window[dismissedKey] = true;
 					document.documentElement.classList.add("site-intro-skip");
 				}
 			})();
@@ -165,19 +170,31 @@ const bannerOffset =
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
-		<div id="site-entry-intro" class="site-entry-intro" aria-hidden="false">
-			<span id="site-entry-wash" class="site-entry-wash" aria-hidden="true"></span>
-			<button id="site-entry-trigger" class="site-entry-trigger" type="button" aria-label={`Enter ${siteConfig.title}`}>
-				<span class="site-entry-card">
-					<span class="site-entry-aura" aria-hidden="true"></span>
-					<span class="site-entry-flipper">
-						<span class="site-entry-avatar">
-							<ImageWrapper src={profileConfig.avatar || ""} alt="Profile Image of the Author" class="site-entry-avatar-image"></ImageWrapper>
+		<div id="site-entry-intro" class="site-entry-intro">
+			<div class="site-entry-bg"></div>
+			<div class="site-entry-stage">
+				<button class="site-entry-mover" type="button" aria-label={`Enter ${siteConfig.title}`}>
+					<span class="site-entry-persp">
+						<span class="site-entry-spin">
+							<span class="site-entry-card">
+								<span class="site-entry-layer site-entry-glow" style="transform: translateZ(-110px)"></span>
+								<span class="site-entry-layer site-entry-glow is-back" style="transform: translateZ(80px) rotateY(180deg)"></span>
+								<span class="site-entry-layer site-entry-slab" style="transform: translateZ(-32px)"></span>
+								{introEdges.map((style) => <span class="site-entry-layer site-entry-edge" style={style}></span>)}
+								<span class="site-entry-layer site-entry-front" style="transform: translateZ(-1px)">
+									<span class="site-entry-window">
+										<span class="site-entry-sky" style={`background-image: url(${introSky.src})`}></span>
+										<span class="site-entry-land" style={`background-image: url(${introLand.src})`}></span>
+										<span class="site-entry-inner"></span>
+										<span class="site-entry-light"></span>
+									</span>
+								</span>
+								<span class="site-entry-layer site-entry-back" style="transform: translateZ(-33px) rotateY(180deg)"></span>
+							</span>
 						</span>
-						<span class="site-entry-back" aria-hidden="true"></span>
 					</span>
-				</span>
-			</button>
+				</button>
+			</div>
 		</div>
 		<slot />
 
@@ -219,1312 +236,342 @@ const bannerOffset =
 		@apply opacity-0 -translate-y-16
 	}
 }
-
-.site-intro-active,
-.site-intro-active body {
-	overflow: hidden;
-}
-
-.site-intro-skip .site-entry-intro {
-	display: none !important;
-}
-
-.site-entry-hidden-target {
-	opacity: 0;
-	transform: translate3d(0, 1.35rem, 0) scale(0.965);
-	transform-origin: center top;
-	filter: blur(12px);
-	animation: none !important;
-	transition: none !important;
-	will-change: opacity, transform, filter;
-}
-
-.site-intro-blank .home-shell::before,
-.site-intro-blank .archive-shell::before {
-	opacity: 0 !important;
-}
-
-.site-entry-intro {
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	display: grid;
-	place-items: center;
-	overflow: hidden;
-	background:
-		radial-gradient(circle at 50% 42%, rgba(213, 166, 255, 0.22), transparent 17rem),
-		radial-gradient(circle at 18% 16%, rgba(174, 88, 255, 0.16), transparent 22rem),
-		radial-gradient(circle at 84% 78%, rgba(198, 132, 255, 0.12), transparent 24rem),
-		rgb(8 5 14 / 0.96);
-	backdrop-filter: blur(18px);
-	cursor: pointer;
-}
-
-.site-entry-intro::before {
-	content: "";
-	position: absolute;
-	inset: -20%;
-	background:
-		radial-gradient(circle, rgba(246, 228, 255, 0.72) 0 1px, transparent 1.8px) 12% 18% / 9rem 9rem,
-		radial-gradient(circle, rgba(202, 142, 255, 0.38) 0 1px, transparent 1.7px) 74% 28% / 12rem 12rem,
-		radial-gradient(circle, rgba(232, 202, 255, 0.3) 0 1px, transparent 1.6px) 42% 72% / 10rem 10rem;
-	opacity: 0.42;
-	animation: site-intro-stars 9s linear infinite;
-}
-
-.site-entry-intro::after {
-	content: "";
-	position: absolute;
-	inset: -12%;
-	background:
-		repeating-linear-gradient(
-			100deg,
-			transparent 0 1.2rem,
-			rgba(235, 210, 255, 0.12) 1.2rem 1.28rem,
-			transparent 1.28rem 2.4rem
-		);
-	mask-image: linear-gradient(90deg, transparent, black 28%, black 72%, transparent);
-	opacity: 0;
-	transform: translateX(-18%);
-	pointer-events: none;
-}
-
-.site-entry-intro.is-running {
-	pointer-events: none;
-	cursor: default;
-}
-
-.site-entry-intro.is-running .site-entry-aura {
-	animation: none;
-}
-
-.site-entry-wash {
-	position: absolute;
-	inset: -28vmax;
-	z-index: 1;
-	display: block;
-	border-radius: 50%;
-	background:
-		radial-gradient(circle at 50% 50%,
-			rgba(255, 248, 255, 0.58) 0 4%,
-			rgba(230, 188, 255, 0.44) 16%,
-			rgba(171, 82, 255, 0.34) 36%,
-			rgba(84, 28, 150, 0.2) 56%,
-			transparent 78%);
-	filter: blur(28px) brightness(1.1) saturate(1.16);
-	mix-blend-mode: screen;
-	opacity: 0;
-	pointer-events: none;
-	transform: scale(0.02);
-	transform-origin: center;
-	will-change: opacity, transform, filter;
-}
-
-.site-entry-trigger {
-	all: unset;
-	position: relative;
-	z-index: 3;
-	display: grid;
-	place-items: center;
-	width: clamp(15rem, 26vw, 19rem);
-	aspect-ratio: 1;
-	border-radius: 1.35rem;
-	cursor: pointer;
-	perspective: 1800px;
-	transform-style: preserve-3d;
-	animation: site-intro-pop 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-	transition: filter 0.18s ease;
-	will-change: opacity, filter;
-}
-
-.site-entry-trigger.is-tilt-ready,
-.site-entry-card.is-tilt-ready {
-	animation: none;
-}
-
-.site-entry-card {
-	--entry-rotate-x: 0deg;
-	--entry-rotate-y: 0deg;
-	--entry-pointer-x: 0px;
-	--entry-pointer-y: 0px;
-	--entry-image-x: 0px;
-	--entry-image-y: 0px;
-	--entry-inner-rotate-x: 0deg;
-	--entry-inner-rotate-y: 0deg;
-	--entry-lift-y: 0px;
-	--entry-translate-z: 0px;
-	--entry-scale: 1;
-	--entry-glow-x: 50%;
-	--entry-glow-y: 48%;
-	position: relative;
-	isolation: isolate;
-	display: grid;
-	place-items: center;
-	width: 100%;
-	height: 100%;
-	border-radius: inherit;
-	transform:
-		translate3d(var(--entry-pointer-x), calc(var(--entry-pointer-y) + var(--entry-lift-y)), 0)
-		rotateX(var(--entry-rotate-x))
-		rotateY(var(--entry-rotate-y))
-		translateZ(var(--entry-translate-z))
-		scale(var(--entry-scale));
-	transform-style: preserve-3d;
-	perspective-origin: 50% 48%;
-	transition: transform 0.14s cubic-bezier(0.18, 0.78, 0.18, 1), filter 0.2s ease;
-	will-change: transform, filter;
-}
-
-.site-entry-card.is-flipping::before,
-.site-entry-card.is-flipping::after {
-	opacity: 0;
-	transition: opacity 0.22s ease;
-}
-
-.site-entry-card.is-flipping {
-	--entry-rotate-x: 0deg;
-	--entry-rotate-y: 0deg;
-	--entry-pointer-x: 0px;
-	--entry-pointer-y: 0px;
-	--entry-lift-y: 0px;
-	--entry-translate-z: 0px;
-	--entry-scale: 1;
-	filter: none;
-	transition: none;
-}
-
-.site-entry-card.is-flipping .site-entry-flipper {
-	animation: none;
-}
-
-.site-entry-aura,
-.site-entry-card::before,
-.site-entry-card::after {
-	content: "";
-	position: absolute;
-	inset: -0.8rem;
-	border-radius: inherit;
-	pointer-events: none;
-}
-
-.site-entry-aura {
-	inset: -1.2rem;
-	border-radius: 2.25rem;
-	background:
-		radial-gradient(circle at 50% 42%, rgba(252, 241, 255, 0.32), transparent 42%),
-		radial-gradient(circle at 72% 18%, rgba(198, 116, 255, 0.36), transparent 42%),
-		conic-gradient(from 216deg, transparent, rgba(237, 214, 255, 0.48), transparent 34%, rgba(174, 88, 255, 0.36), transparent 70%);
-	filter: blur(18px);
-	opacity: 0.68;
-	animation: site-intro-orbit 7s linear infinite;
-	transition: inset 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
-}
-
-.site-entry-flipper {
-	position: absolute;
-	inset: 0;
-	z-index: 2;
-	display: block;
-	border-radius: inherit;
-	transform:
-		translateZ(1.2rem)
-		rotateX(var(--entry-inner-rotate-x))
-		rotateY(var(--entry-inner-rotate-y));
-	transform-style: preserve-3d;
-	transform-origin: center;
-	-webkit-transform-style: preserve-3d;
-	transition: transform 0.14s cubic-bezier(0.18, 0.78, 0.18, 1);
-	will-change: transform;
-}
-
-.site-entry-card::before {
-	inset: -0.12rem;
-	border: 1px solid rgba(238, 216, 255, 0.42);
-	border-radius: inherit;
-	box-shadow:
-		0 1.5rem 4.6rem rgba(14, 4, 26, 0.6),
-		0 0 2.2rem rgba(214, 168, 255, 0.3),
-		0 0 5.4rem rgba(172, 92, 255, 0.18);
-	backface-visibility: hidden;
-	-webkit-backface-visibility: hidden;
-	transition: border-color 0.22s ease, box-shadow 0.22s ease;
-}
-
-.site-entry-card::after {
-	inset: 0.35rem -0.6rem -1.05rem;
-	border-radius: 50%;
-	background: radial-gradient(ellipse at 50% 55%, rgba(158, 78, 255, 0.28), transparent 66%);
-	filter: blur(18px);
-	opacity: 0.76;
-	transform: translateZ(-3.6rem) rotateX(72deg);
-	backface-visibility: hidden;
-	-webkit-backface-visibility: hidden;
-}
-
-.site-entry-avatar {
-	position: absolute;
-	inset: 0;
-	z-index: 2;
-	display: block;
-	overflow: hidden;
-	padding: 0.42rem;
-	border-radius: inherit;
-	background:
-		linear-gradient(135deg, rgba(255, 248, 255, 0.92), rgba(202, 137, 255, 0.56) 34%, rgba(92, 38, 153, 0.78)),
-		linear-gradient(160deg, rgba(32, 15, 52, 0.96), rgba(8, 4, 16, 0.98));
-	box-shadow:
-		0 0 0 1px rgba(244, 229, 255, 0.28),
-		0 1.35rem 4.8rem rgba(16, 5, 31, 0.76),
-		0 0 3.6rem rgba(194, 114, 255, 0.48),
-		inset 0 1px 0 rgba(255, 255, 255, 0.28),
-		inset 0 -1.2rem 2.4rem rgba(86, 33, 150, 0.18);
-	backface-visibility: hidden;
-	-webkit-backface-visibility: hidden;
-	transform: rotateY(0deg) translateZ(1.2px);
-	transform-style: preserve-3d;
-	transform-origin: center;
-	-webkit-transform-style: preserve-3d;
-}
-
-.site-entry-back {
-	position: absolute;
-	inset: 0;
-	z-index: 2;
-	display: block;
-	overflow: hidden;
-	border: 1px solid rgba(250, 239, 255, 0.5);
-	border-radius: inherit;
-	background:
-		radial-gradient(circle at 50% 46%, rgba(255, 249, 255, 0.74) 0 7%, rgba(232, 197, 255, 0.32) 20%, transparent 45%),
-		linear-gradient(132deg, rgba(255, 255, 255, 0.12), transparent 26%, rgba(255, 255, 255, 0.06) 58%, transparent 76%),
-		linear-gradient(145deg, rgba(27, 10, 49, 0.98), rgba(101, 36, 166, 0.92) 48%, rgba(15, 6, 29, 0.99));
-	box-shadow:
-		0 1.5rem 5.2rem rgba(15, 4, 30, 0.66),
-		0 0 3.2rem rgba(209, 152, 255, 0.48),
-		0 0 6.8rem rgba(176, 82, 255, 0.28),
-		inset 0 1px 0 rgba(255, 255, 255, 0.24),
-		inset 0 0 4.6rem rgba(214, 168, 255, 0.22);
-	opacity: 1;
-	visibility: visible;
-	pointer-events: none;
-	backface-visibility: hidden;
-	-webkit-backface-visibility: hidden;
-	transform: rotateY(180deg) translateZ(1.2px);
-	transform-style: preserve-3d;
-	transform-origin: center;
-	-webkit-transform-style: preserve-3d;
-	will-change: transform, opacity;
-}
-
-.site-entry-back::before {
-	content: "";
-	position: absolute;
-	inset: -8%;
-	border-radius: inherit;
-	background:
-		linear-gradient(118deg, transparent 20%, rgba(255, 255, 255, 0.18) 42%, transparent 60%),
-		repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 0.78rem);
-	opacity: 0.52;
-	mix-blend-mode: screen;
-	transform: translateZ(0.46rem) translateX(-8%);
-}
-
-.site-entry-back::after {
-	content: "";
-	position: absolute;
-	inset: -4%;
-	border-radius: inherit;
-	background:
-		radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.92), rgba(239, 214, 255, 0.5) 24%, rgba(188, 92, 255, 0.2) 54%, transparent 74%);
-	box-shadow:
-		0 0 2.4rem rgba(238, 212, 255, 0.68),
-		0 0 6.2rem rgba(178, 80, 255, 0.5),
-		inset 0 0 2rem rgba(255, 255, 255, 0.2);
-	opacity: 0.34;
-	transform: translateZ(0.82rem) scale(0.58);
-}
-
-.site-entry-card.is-flipping .site-entry-back::after {
-	animation: site-entry-back-core 0.98s cubic-bezier(0.16, 0.84, 0.18, 1) 0.48s both;
-}
-
-.site-entry-card.is-flipping .site-entry-back::before {
-	animation: site-entry-back-sheen 1.02s cubic-bezier(0.16, 0.84, 0.18, 1) 0.5s both;
-}
-
-.site-entry-avatar::after {
-	content: "";
-	position: absolute;
-	inset: 0.42rem;
-	z-index: 2;
-	border-radius: 0.98rem;
-	background:
-		radial-gradient(circle at var(--entry-glow-x) var(--entry-glow-y), rgba(255, 255, 255, 0.56), rgba(232, 202, 255, 0.22) 18%, transparent 44%),
-		linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 36%, rgba(174, 88, 255, 0.16) 72%, transparent);
-	mix-blend-mode: screen;
-	opacity: 0.42;
-	pointer-events: none;
-	transform: translateZ(2.2rem);
-	transition: opacity 0.16s ease;
-}
-
-.site-entry-avatar-image {
-	position: relative;
-	z-index: 1;
-	width: 100%;
-	height: 100%;
-	border-radius: 0.98rem;
-	box-shadow: inset 0 0 2.2rem rgba(8, 5, 14, 0.28);
-	transform:
-		translate3d(var(--entry-image-x), var(--entry-image-y), 1.8rem)
-		scale(1.02);
-	transform-style: preserve-3d;
-	backface-visibility: hidden;
-	-webkit-backface-visibility: hidden;
-	transition: transform 0.18s cubic-bezier(0.18, 0.78, 0.18, 1), filter 0.18s ease;
-	will-change: transform;
-}
-
-.site-entry-card.is-flipping .site-entry-avatar {
-	pointer-events: none;
-}
-
-.site-entry-card.is-flipping .site-entry-back {
-	filter: brightness(1.04) saturate(1.1);
-}
-
-.site-entry-card.is-back-lit .site-entry-avatar,
-.site-entry-card.is-back-lit .site-entry-avatar * {
-	pointer-events: none !important;
-}
-
-.site-entry-card.is-back-lit .site-entry-back {
-	filter: brightness(1.18) saturate(1.16);
-}
-
-.site-entry-trigger:hover {
-	filter: brightness(1.08);
-}
-
-.site-entry-trigger:hover .site-entry-card {
-	--entry-lift-y: -0.34rem;
-	--entry-translate-z: 2.8rem;
-	--entry-scale: 1.055;
-}
-
-.site-entry-trigger:hover .site-entry-card:not(.is-pointer-active):not(.is-flipping) {
-	--entry-rotate-x: -7deg;
-	--entry-rotate-y: 11deg;
-	--entry-inner-rotate-x: -3deg;
-	--entry-inner-rotate-y: 5deg;
-}
-
-.site-entry-card.is-pointer-active {
-	filter:
-		drop-shadow(0 1.25rem 2.8rem rgba(15, 5, 28, 0.46))
-		drop-shadow(0 0 2.6rem rgba(198, 132, 255, 0.2));
-}
-
-.site-entry-trigger:hover .site-entry-aura {
-	inset: -2.1rem;
-	opacity: 1;
-	filter: blur(22px) brightness(1.42);
-}
-
-.site-entry-trigger:hover .site-entry-card::before {
-	border-color: rgba(248, 232, 255, 0.58);
-	box-shadow:
-		0 1.7rem 5rem rgba(14, 4, 26, 0.62),
-		0 0 3.2rem rgba(232, 202, 255, 0.48),
-		0 0 7.4rem rgba(178, 80, 255, 0.34);
-}
-
-.site-entry-trigger:hover .site-entry-avatar {
-	box-shadow:
-		0 0 0 1px rgba(248, 232, 255, 0.34),
-		0 1.2rem 4.6rem rgba(29, 10, 48, 0.78),
-		0 0 4.4rem rgba(214, 168, 255, 0.66),
-		inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
-
-.site-entry-trigger:hover .site-entry-avatar::after {
-	opacity: 0.66;
-}
-
-.site-entry-intro.is-charging {
-	animation: site-intro-charge-bg 0.58s cubic-bezier(0.2, 0.72, 0.2, 1) forwards;
-}
-
-.site-entry-intro.is-charging::before {
-	animation:
-		site-intro-stars 1.3s linear infinite,
-		site-intro-stars-charge 0.58s ease-out forwards;
-}
-
-.site-entry-intro.is-charging::after {
-	animation: site-intro-streak 0.58s ease-out forwards;
-}
-
-.site-entry-intro.is-charging .site-entry-aura {
-	animation:
-		site-intro-orbit 0.72s linear infinite,
-		site-intro-aura-charge 0.58s ease-out forwards;
-}
-
-.site-entry-intro.is-charging .site-entry-trigger {
-	animation: site-intro-trigger-charge 0.58s cubic-bezier(0.18, 0.82, 0.22, 1) forwards;
-}
-
-.site-entry-intro.is-leaving {
-	pointer-events: none;
-	animation: site-intro-leave 1.18s cubic-bezier(0.18, 0.82, 0.2, 1) forwards;
-}
-
-.site-entry-intro.is-leaving::before {
-	animation: site-intro-star-scatter 1.08s cubic-bezier(0.18, 0.82, 0.2, 1) forwards;
-}
-
-.site-entry-intro.is-leaving::after {
-	animation: site-intro-slice 1.02s ease-out forwards;
-}
-
-.site-entry-intro.is-leaving .site-entry-aura {
-	animation: site-intro-aura-burst 1.08s cubic-bezier(0.16, 0.84, 0.18, 1) forwards;
-}
-
-.site-entry-intro.is-leaving .site-entry-trigger {
-	animation: site-intro-avatar-leave 1.12s cubic-bezier(0.14, 0.88, 0.16, 1) forwards;
-}
-
-@keyframes site-intro-stars {
-	from {
-		transform: translate3d(0, 0, 0);
-	}
-	to {
-		transform: translate3d(-3rem, 2rem, 0);
-	}
-}
-
-@keyframes site-intro-orbit {
-	to {
-		transform: rotate(1turn);
-	}
-}
-
-@keyframes site-entry-card-flip {
-	0% {
-		transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
-	}
-	24% {
-		transform: translate3d(0, -0.14rem, 4.4rem) rotateX(-2.5deg) rotateY(46deg) scale(1.035);
-	}
-	50% {
-		transform: translate3d(0, -0.2rem, 7rem) rotateX(-1deg) rotateY(92deg) scale(1.055);
-	}
-	72% {
-		transform: translate3d(0, -0.12rem, 4.6rem) rotateX(1.4deg) rotateY(142deg) scale(1.035);
-	}
-	100% {
-		transform: translate3d(0, 0, 1.2rem) rotateX(0deg) rotateY(180deg) scale(1.01);
-	}
-}
-
-@keyframes site-entry-back-glow {
-	0% {
-		opacity: 0.2;
-		transform: translateZ(0.4rem) scale(0.96);
-	}
-	52% {
-		opacity: 0.58;
-		transform: translateZ(0.7rem) scale(1);
-	}
-	100% {
-		opacity: 0.44;
-		transform: translateZ(0.7rem) scale(0.98);
-	}
-}
-
-@keyframes site-entry-back-core {
-	0% {
-		opacity: 0.28;
-		filter: blur(1px) brightness(1.05);
-		transform: translateZ(0.82rem) scale(0.72);
-	}
-	42% {
-		opacity: 0.86;
-		filter: blur(0) brightness(1.55);
-		transform: translateZ(0.95rem) scale(0.94);
-	}
-	100% {
-		opacity: 0.66;
-		filter: blur(0.4px) brightness(1.2);
-		transform: translateZ(0.86rem) scale(0.88);
-	}
-}
-
-@keyframes site-entry-back-sheen {
-	0% {
-		opacity: 0.2;
-		filter: brightness(0.95);
-	}
-	46% {
-		opacity: 0.78;
-		filter: brightness(1.28);
-	}
-	100% {
-		opacity: 0.58;
-		filter: brightness(1.04);
-	}
-}
-
-@keyframes site-entry-front-panel-flip {
-	0% {
-		opacity: 1;
-		visibility: visible;
-		filter: brightness(1);
-		transform: perspective(1050px) rotateY(0deg) translateZ(0.82rem);
-	}
-	62% {
-		opacity: 1;
-		visibility: visible;
-		filter: brightness(0.96);
-		transform: perspective(1050px) rotateY(76deg) translateZ(0.82rem);
-	}
-	63%,
-	100% {
-		opacity: 0;
-		visibility: hidden;
-		filter: brightness(0.9);
-		transform: perspective(1050px) rotateY(88deg) translateZ(0.82rem);
-	}
-}
-
-@keyframes site-entry-back-panel-flip {
-	0% {
-		opacity: 0;
-		visibility: hidden;
-		filter: brightness(0.95) saturate(1.08);
-		transform: perspective(1050px) rotateY(-92deg) translateZ(0.92rem) scale(0.98);
-	}
-	1% {
-		opacity: 1;
-		visibility: visible;
-		filter: brightness(0.95) saturate(1.08);
-	}
-	42% {
-		opacity: 1;
-		visibility: visible;
-		filter: brightness(1.08) saturate(1.16);
-		transform: perspective(1050px) rotateY(0deg) translateZ(1rem) scale(1);
-	}
-	72% {
-		opacity: 1;
-		filter: brightness(1.55) saturate(1.34);
-		transform: perspective(1050px) rotateY(0deg) translateZ(1.24rem) scale(1.1);
-	}
-	100% {
-		opacity: 0.9;
-		filter: brightness(2.45) saturate(1.5);
-		transform: perspective(1050px) rotateY(0deg) translateZ(1.42rem) scale(1.2);
-	}
-}
-
-@keyframes site-intro-pop {
-	from {
-		opacity: 0;
-		filter: blur(12px) brightness(0.7);
-		clip-path: inset(18% round 34%);
-	}
-	58% {
-		opacity: 1;
-		filter: blur(1px) brightness(1.14);
-		clip-path: inset(0 round 34%);
-	}
-	to {
-		opacity: 1;
-		filter: blur(0) brightness(1);
-		clip-path: inset(0 round 34%);
-	}
-}
-
-@keyframes site-intro-streak {
-	0% {
-		opacity: 0;
-		transform: translateX(-22%);
-	}
-	35% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 0;
-		transform: translateX(24%);
-	}
-}
-
-@keyframes site-intro-charge-bg {
-	to {
-		background:
-			radial-gradient(circle at 50% 42%, rgba(239, 220, 255, 0.36), transparent 18rem),
-			radial-gradient(circle at 18% 16%, rgba(190, 106, 255, 0.24), transparent 24rem),
-			radial-gradient(circle at 84% 78%, rgba(211, 164, 255, 0.2), transparent 26rem),
-			rgb(11 6 19 / 0.97);
-	}
-}
-
-@keyframes site-intro-stars-charge {
-	to {
-		opacity: 0.78;
-		filter: blur(0.2px) brightness(1.35);
-		transform: scale(1.08) rotate(-2deg);
-	}
-}
-
-@keyframes site-intro-star-scatter {
-	0% {
-		opacity: 0.78;
-		transform: scale(1.08) rotate(-2deg);
-		filter: blur(0.2px) brightness(1.35);
-	}
-	62% {
-		opacity: 0.95;
-		filter: blur(0.5px) brightness(1.9);
-	}
-	100% {
-		opacity: 0;
-		transform: scale(1.35) rotate(8deg) translate3d(-4rem, 3rem, 0);
-		filter: blur(1.2px) brightness(2.15);
-	}
-}
-
-@keyframes site-intro-aura-charge {
-	to {
-		inset: -2.2rem;
-		opacity: 1;
-		filter: blur(16px) brightness(1.28);
-	}
-}
-
-@keyframes site-intro-aura-burst {
-	0% {
-		inset: -2.2rem;
-		opacity: 1;
-		filter: blur(16px) brightness(1.28);
-		transform: rotate(0deg) scale(1);
-	}
-	48% {
-		opacity: 1;
-		filter: blur(28px) brightness(2.35);
-	}
-	100% {
-		inset: -19rem;
-		opacity: 0;
-		filter: blur(46px) brightness(3.2);
-		transform: rotate(0.42turn) scale(1.45);
-	}
-}
-
-@keyframes site-intro-trigger-charge {
-	0% {
-		transform: scale(1);
-	}
-	55% {
-		transform: scale(1.1);
-	}
-	100% {
-		transform: scale(0.96);
-	}
-}
-
-@keyframes site-intro-slice {
-	0% {
-		opacity: 0;
-		transform: translateX(-28%) skewX(-10deg);
-	}
-	24% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 0;
-		transform: translateX(34%) skewX(-10deg);
-	}
-}
-
-@keyframes site-intro-avatar-leave {
-	0% {
-		opacity: 1;
-		transform: translateY(0) scale(0.96);
-		filter: blur(0) brightness(1.18);
-	}
-	34% {
-		opacity: 0.98;
-		transform: translateY(-0.45rem) scale(1.85);
-		filter: blur(0.5px) brightness(1.85);
-	}
-	72% {
-		opacity: 0.42;
-		transform: translateY(-1.35rem) scale(4.9);
-		filter: blur(8px) brightness(2.5);
-	}
-	to {
-		opacity: 0;
-		transform: translateY(-1.8rem) scale(7.4);
-		filter: blur(18px) brightness(2.9);
-	}
-}
-
-@keyframes site-intro-leave {
-	0% {
-		opacity: 1;
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-		filter: blur(0);
-	}
-	38% {
-		opacity: 1;
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-		filter: blur(0) brightness(1.15);
-	}
-	100% {
-		opacity: 0;
-		clip-path: polygon(0 -22%, 100% 17%, 100% 27%, 0 -12%);
-		filter: blur(12px) brightness(1.75);
-		visibility: hidden;
-	}
-}
-
-@keyframes site-entry-element-land {
-	0% {
-		opacity: 0;
-		transform: translate3d(0, 1.35rem, 0) scale(0.965);
-		filter: blur(12px);
-	}
-	56% {
-		opacity: 1;
-		transform: translate3d(0, -0.18rem, 0) scale(1.012);
-		filter: blur(1.2px);
-	}
-	100% {
-		opacity: 1;
-		transform: translate3d(0, 0, 0) scale(1);
-		filter: blur(0);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.site-entry-intro,
-	.site-entry-intro::before,
-	.site-entry-intro::after,
-	.site-entry-trigger,
-	.site-entry-aura {
-		animation: none !important;
-		transition: none !important;
-	}
-}
 </style>
 
 <script is:inline>
 (() => {
-	const dismissedKey = "__serveltIntroDismissed";
-	const internalNavigationKey = "__serveltInternalNavigation";
-	const revealStepDelay = 34;
-	const revealDuration = 560;
-	const maxRevealTargets = 48;
-	const internalNavigationWindow = 8000;
-
-	function collectElements(selectors) {
-		return selectors.flatMap((selector) =>
-			Array.from(document.querySelectorAll(selector)),
-		);
-	}
-
-	function buildRevealTargets() {
-		if (document.querySelector(".about-page")) {
-			return [];
-		}
-
-			const baseSelectors = [
-				"#banner-wrapper",
-				"#navbar-wrapper",
-				"#sidebar",
-				"#swup-container > :not(main)",
-		];
-		const contentSelectors = [
-			".home-feature",
-			".home-section-head",
-			".home-post-row",
-			".archive-summary",
-			".archive-item",
-			"#post-container > *",
-		];
-
-		const seen = new Set();
-		const targets = [];
-
-		const pushElement = (element) => {
-			if (!(element instanceof HTMLElement)) return;
-			if (element.closest("#site-entry-intro")) return;
-			if (seen.has(element)) return;
-			seen.add(element);
-			targets.push(element);
-		};
-
-		collectElements(baseSelectors).forEach(pushElement);
-
-		const contentTargets = [];
-		collectElements(contentSelectors).forEach((element) => {
-			if (!(element instanceof HTMLElement)) return;
-			if (seen.has(element)) return;
-			contentTargets.push(element);
-		});
-
-		if (contentTargets.length > 0) {
-			contentTargets.forEach(pushElement);
-		} else {
-			collectElements(["#content-wrapper > *"]).forEach(pushElement);
-		}
-
-		return targets.slice(0, maxRevealTargets).map((element) => {
-			element.classList.add("site-entry-hidden-target");
-			element.style.opacity = "0";
-			element.style.transform = "translate3d(0, 1.35rem, 0) scale(0.965)";
-			element.style.filter = "blur(12px)";
-			return element;
-		});
-	}
-
-	function clearRevealTargets(targets) {
-		targets.forEach((element) => {
-			element.classList.remove("site-entry-hidden-target");
-			element.style.removeProperty("opacity");
-			element.style.removeProperty("transform");
-			element.style.removeProperty("filter");
-		});
-	}
-
-	function animateElement(element, keyframes, options) {
-		if (!element || typeof element.animate !== "function") return null;
-		return element.animate(keyframes, options);
-	}
-
-	function clampNumber(value, min, max) {
-		return Math.min(max, Math.max(min, value));
-	}
-
-	function initEntryTilt(overlay, trigger) {
-		if (!overlay || !trigger) return () => {};
-		const card = trigger.querySelector(".site-entry-card");
-		const flipper = trigger.querySelector(".site-entry-flipper");
-		const image = trigger.querySelector(".site-entry-avatar-image");
-		if (!(card instanceof HTMLElement)) return () => {};
-		if (!(flipper instanceof HTMLElement)) return () => {};
-		if (card.dataset.tiltBound === "true") return () => {};
-		card.dataset.tiltBound = "true";
-
-		const readyTimer = window.setTimeout(() => {
-			card.classList.add("is-tilt-ready");
-		}, 720);
-
-		const isInsideTrigger = (event, rect = trigger.getBoundingClientRect()) =>
-			event.clientX >= rect.left &&
-			event.clientX <= rect.right &&
-			event.clientY >= rect.top &&
-			event.clientY <= rect.bottom;
-
-		const resetTilt = () => {
-			card.classList.remove("is-pointer-active");
-			card.style.setProperty("--entry-rotate-x", "0deg");
-			card.style.setProperty("--entry-rotate-y", "0deg");
-			card.style.setProperty("--entry-pointer-x", "0px");
-			card.style.setProperty("--entry-pointer-y", "0px");
-			card.style.setProperty("--entry-image-x", "0px");
-			card.style.setProperty("--entry-image-y", "0px");
-			card.style.setProperty("--entry-inner-rotate-x", "0deg");
-			card.style.setProperty("--entry-inner-rotate-y", "0deg");
-			card.style.setProperty("--entry-glow-x", "50%");
-			card.style.setProperty("--entry-glow-y", "48%");
-			card.style.removeProperty("transform");
-			flipper.style.removeProperty("transform");
-			if (image instanceof HTMLElement) image.style.removeProperty("transform");
-		};
-
-		const onPointerMove = (event) => {
-			if (overlay.classList.contains("is-running")) return;
-			if (event.pointerType === "touch") return;
-
-			const rect = trigger.getBoundingClientRect();
-			if (!isInsideTrigger(event, rect)) {
-				resetTilt();
-				return;
-			}
-
-			const centerX = rect.left + rect.width / 2;
-			const centerY = rect.top + rect.height / 2;
-			const ratioX = clampNumber((event.clientX - centerX) / (rect.width * 0.62), -1, 1);
-			const ratioY = clampNumber((event.clientY - centerY) / (rect.height * 0.62), -1, 1);
-			const glowX = clampNumber(((event.clientX - rect.left) / rect.width) * 100, 6, 94);
-			const glowY = clampNumber(((event.clientY - rect.top) / rect.height) * 100, 6, 94);
-
-			const rotateX = -ratioY * 34;
-			const rotateY = ratioX * 46;
-			const moveX = ratioX * 11;
-			const moveY = ratioY * 9;
-			const imageX = ratioX * 24;
-			const imageY = ratioY * 18;
-			const innerRotateX = -ratioY * 10;
-			const innerRotateY = ratioX * 14;
-
-			card.classList.add("is-pointer-active");
-			card.style.setProperty("--entry-glow-x", `${glowX.toFixed(1)}%`);
-			card.style.setProperty("--entry-glow-y", `${glowY.toFixed(1)}%`);
-			card.style.setProperty("--entry-rotate-x", `${rotateX.toFixed(2)}deg`);
-			card.style.setProperty("--entry-rotate-y", `${rotateY.toFixed(2)}deg`);
-			card.style.setProperty("--entry-pointer-x", `${moveX.toFixed(2)}px`);
-			card.style.setProperty("--entry-pointer-y", `${moveY.toFixed(2)}px`);
-			card.style.setProperty("--entry-image-x", `${imageX.toFixed(2)}px`);
-			card.style.setProperty("--entry-image-y", `${imageY.toFixed(2)}px`);
-			card.style.setProperty("--entry-inner-rotate-x", `${innerRotateX.toFixed(2)}deg`);
-			card.style.setProperty("--entry-inner-rotate-y", `${innerRotateY.toFixed(2)}deg`);
-
-			card.style.transform = [
-				`translate3d(${moveX.toFixed(2)}px, ${(moveY - 7).toFixed(2)}px, 0)`,
-				`rotateX(${rotateX.toFixed(2)}deg)`,
-				`rotateY(${rotateY.toFixed(2)}deg)`,
-				"translateZ(48px)",
-				"scale(1.075)",
-			].join(" ");
-			flipper.style.transform = [
-				"translateZ(26px)",
-				`rotateX(${innerRotateX.toFixed(2)}deg)`,
-				`rotateY(${innerRotateY.toFixed(2)}deg)`,
-			].join(" ");
-			if (image instanceof HTMLElement) {
-				image.style.transform = `translate3d(${imageX.toFixed(2)}px, ${imageY.toFixed(2)}px, 32px) scale(1.055)`;
-			}
-		};
-
-		trigger.addEventListener("pointermove", onPointerMove, { passive: true });
-		trigger.addEventListener("mousemove", onPointerMove, { passive: true });
-		card.addEventListener("pointermove", onPointerMove, { passive: true });
-		card.addEventListener("mousemove", onPointerMove, { passive: true });
-		overlay.addEventListener("pointermove", onPointerMove, { passive: true });
-		overlay.addEventListener("mousemove", onPointerMove, { passive: true });
-		document.addEventListener("pointermove", onPointerMove, { passive: true, capture: true });
-		document.addEventListener("mousemove", onPointerMove, { passive: true, capture: true });
-		window.addEventListener("pointermove", onPointerMove, { passive: true });
-		window.addEventListener("mousemove", onPointerMove, { passive: true });
-		trigger.addEventListener("pointercancel", resetTilt);
-
-		return () => {
-			window.clearTimeout(readyTimer);
-			trigger.removeEventListener("pointermove", onPointerMove);
-			trigger.removeEventListener("mousemove", onPointerMove);
-			card.removeEventListener("pointermove", onPointerMove);
-			card.removeEventListener("mousemove", onPointerMove);
-			overlay.removeEventListener("pointermove", onPointerMove);
-			overlay.removeEventListener("mousemove", onPointerMove);
-			document.removeEventListener("pointermove", onPointerMove, { capture: true });
-			document.removeEventListener("mousemove", onPointerMove, { capture: true });
-			window.removeEventListener("pointermove", onPointerMove);
-			window.removeEventListener("mousemove", onPointerMove);
-			trigger.removeEventListener("pointercancel", resetTilt);
-			card.classList.remove("is-tilt-ready");
-			card.classList.remove("is-pointer-active");
-			delete card.dataset.tiltBound;
-			card.style.removeProperty("transform");
-			flipper.style.removeProperty("transform");
-			if (image instanceof HTMLElement) image.style.removeProperty("transform");
-			[
-				"--entry-rotate-x",
-				"--entry-rotate-y",
-				"--entry-pointer-x",
-				"--entry-pointer-y",
-				"--entry-image-x",
-				"--entry-image-y",
-				"--entry-inner-rotate-x",
-				"--entry-inner-rotate-y",
-				"--entry-glow-x",
-				"--entry-glow-y",
-			].forEach((property) => card.style.removeProperty(property));
-		};
-	}
-
-	function markInternalNavigation(event) {
-		const link = event.target?.closest?.("a[href]");
-		if (!link || link.target || link.hasAttribute("download")) return;
-
-		const targetUrl = new URL(link.href, window.location.href);
-		if (targetUrl.origin !== window.location.origin) return;
-		if (targetUrl.pathname === window.location.pathname && targetUrl.hash) return;
-
-		try {
-			sessionStorage.setItem(internalNavigationKey, String(Date.now()));
-			window.setTimeout(() => {
-				const marker = Number(sessionStorage.getItem(internalNavigationKey));
-				if (Number.isFinite(marker) && Date.now() - marker >= internalNavigationWindow) {
-					sessionStorage.removeItem(internalNavigationKey);
-				}
-			}, internalNavigationWindow + 200);
-		} catch {}
-	}
-
-	function shouldSkipIntro() {
-		if (window[dismissedKey]) return true;
-
-		const navigation = performance.getEntriesByType?.("navigation")?.[0];
-		const navigationType = navigation?.type || "navigate";
-
-		if (navigationType === "reload") {
-			try {
-				sessionStorage.removeItem(internalNavigationKey);
-			} catch {}
-			return false;
-		}
-
-		try {
-			const marker = Number(sessionStorage.getItem(internalNavigationKey));
-			sessionStorage.removeItem(internalNavigationKey);
-			if (Number.isFinite(marker) && Date.now() - marker < internalNavigationWindow) {
-				window[dismissedKey] = true;
-				return true;
-			}
-		} catch {}
-
-		if (navigationType === "back_forward") {
-			window[dismissedKey] = true;
-			return true;
-		}
-
-		return false;
-	}
-
-	function playContentReveal(targets) {
-		const animations = targets.map((element, index) => {
-			const animation = animateElement(
-				element,
-				[
-					{
-						opacity: 0,
-						transform: "translate3d(0, 1.35rem, 0) scale(0.965)",
-						filter: "blur(12px)",
-					},
-					{
-						opacity: 1,
-						transform: "translate3d(0, -0.16rem, 0) scale(1.01)",
-						filter: "blur(1px)",
-						offset: 0.58,
-					},
-					{
-						opacity: 1,
-						transform: "translate3d(0, 0, 0) scale(1)",
-						filter: "blur(0)",
-					},
-				],
-				{
-					delay: index * revealStepDelay,
-					duration: revealDuration,
-					easing: "cubic-bezier(0.15, 0.88, 0.18, 1)",
-					fill: "both",
-				},
-			);
-
-			if (!animation) {
-				element.style.opacity = "1";
-				element.style.transform = "translate3d(0, 0, 0) scale(1)";
-				element.style.filter = "blur(0)";
-			}
-
-			return animation;
-		});
-
-		window.setTimeout(() => {
-			animations.forEach((animation) => animation?.cancel());
-			clearRevealTargets(targets);
-			document.documentElement.classList.remove("site-intro-blank");
-		}, targets.length * revealStepDelay + revealDuration + 180);
-	}
-
+	const EASE = "cubic-bezier(.16,.84,.2,1)",
+		FLY = "cubic-bezier(.5,0,.12,1)";
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches,
+		touch = matchMedia("(hover: none)").matches;
 	function initSiteIntro() {
-		const overlay = document.getElementById("site-entry-intro");
-		if (!overlay) return;
-
-		if (shouldSkipIntro()) {
-			overlay.remove();
-			document.documentElement.classList.remove("site-intro-active");
+		const root = document.documentElement,
+			o = document.getElementById("site-entry-intro");
+		if (!o) return;
+		if (root.classList.contains("site-intro-skip")) {
+			o.remove();
 			return;
 		}
-
-		document.documentElement.classList.add("site-intro-active");
-		const entryTrigger = document.getElementById("site-entry-trigger");
-		const cleanupEntryTilt =
-			entryTrigger instanceof HTMLElement ? initEntryTilt(overlay, entryTrigger) : () => {};
-
-		const closeIntro = () => {
-			if (overlay.classList.contains("is-running")) return;
-
-			const revealTargets = buildRevealTargets();
-			const trigger = entryTrigger;
-			const entryCard = trigger?.querySelector?.(".site-entry-card");
-			const flipper = entryCard?.querySelector?.(".site-entry-flipper");
-			const aura = overlay.querySelector(".site-entry-aura");
-			const wash = document.getElementById("site-entry-wash");
-			const flipDuration = 1180;
-			const bloomStart = 540;
-			const exitStart = 1240;
-			const overlayFadeStart = 1780;
-			const removeAt = 2660;
-
-			window[dismissedKey] = true;
-			document.documentElement.classList.add("site-intro-blank");
-			overlay.classList.add("is-running");
-			overlay.dispatchEvent(new CustomEvent("intro:start"));
-			overlay.setAttribute("aria-hidden", "true");
-			document.removeEventListener("keydown", onKeydown);
-			cleanupEntryTilt();
-
-			if (entryCard instanceof HTMLElement) {
-				entryCard.classList.add("is-flipping");
-				entryCard.classList.remove("is-pointer-active");
-				entryCard.style.setProperty("--entry-rotate-x", "0deg");
-				entryCard.style.setProperty("--entry-rotate-y", "0deg");
-				entryCard.style.setProperty("--entry-pointer-x", "0px");
-				entryCard.style.setProperty("--entry-pointer-y", "0px");
-				entryCard.style.setProperty("--entry-image-x", "0px");
-				entryCard.style.setProperty("--entry-image-y", "0px");
-				entryCard.style.setProperty("--entry-lift-y", "0px");
-				entryCard.style.setProperty("--entry-translate-z", "0px");
-				entryCard.style.setProperty("--entry-scale", "1");
-			}
-
-			animateElement(
-				flipper,
+		const $ = (n) => o.querySelector(".site-entry-" + n),
+			bg = $("bg"),
+			mover = $("mover"),
+			spin = $("spin"),
+			card = $("card"),
+			glow = $("glow"),
+			glow2 = $("glow.is-back"),
+			slab = $("slab"),
+			front = $("front"),
+			win = $("window"),
+			sky = $("sky"),
+			land = $("land"),
+			light = $("light"),
+			edges = [...o.querySelectorAll(".site-entry-edge")];
+		let target = null;
+		root.classList.add("site-intro-active");
+		let tx = 0,
+			ty = 0,
+			x = 0,
+			y = 0,
+			vx = 0,
+			vy = 0,
+			lift = 0,
+			leftAt = 0,
+			over = false,
+			left = false,
+			dead = false,
+			ready = false,
+			down = null,
+			prev = performance.now();
+		const kill = () => {
+			dead = true;
+			o.remove();
+			if (target) target.style.visibility = "";
+		};
+		if (!reduce)
+			spin.animate(
 				[
-					{ transform: "translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1)" },
-					{
-						transform: "translate3d(0, -0.1rem, 4.2rem) rotateX(-2.4deg) rotateY(46deg) scale(1.015)",
-						offset: 0.28,
-					},
-					{
-						transform: "translate3d(0, -0.13rem, 5.8rem) rotateX(-1deg) rotateY(90deg) scale(1.024)",
-						offset: 0.5,
-					},
-					{
-						transform: "translate3d(0, -0.08rem, 4rem) rotateX(1.2deg) rotateY(136deg) scale(1.014)",
-						offset: 0.72,
-					},
-					{ transform: "translate3d(0, 0, 0.9rem) rotateX(0deg) rotateY(180deg) scale(1)" },
-				],
-				{
-					duration: flipDuration,
-					easing: "cubic-bezier(0.26, 0.72, 0.18, 1)",
-					fill: "forwards",
-				},
-			);
-			window.setTimeout(() => {
-				if (entryCard instanceof HTMLElement) entryCard.classList.add("is-back-lit");
-			}, bloomStart);
-
-			animateElement(
-				trigger,
-				[
-					{
-						opacity: 1,
-						transform: "translate3d(0, 0, 0) scale(1)",
-					},
-					{
-						opacity: 0.95,
-						transform: "translate3d(0, -0.08rem, 0) scale(1.03)",
-						offset: 0.28,
-					},
-					{
-						opacity: 0.38,
-						transform: "translate3d(0, -0.28rem, 0) scale(0.98)",
-						offset: 0.76,
-					},
 					{
 						opacity: 0,
-						transform: "translate3d(0, -0.42rem, 0) scale(0.92)",
+						transform:
+							"translate3d(0,60px,-500px) rotateX(24deg) rotateY(-70deg)",
+					},
+					{ opacity: 1, offset: 0.35 },
+					{ opacity: 1, transform: "none" },
+				],
+				{ duration: 1200, easing: EASE, fill: "backwards" },
+			);
+		setTimeout(() => (ready = true), reduce ? 0 : 650);
+		o.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
+		// 카드의 원래 자리 안에 포인터가 있을 때만 기운다. 기운 모양이 아니라 원래 자리로 판정해 떨림을 막는다.
+		o.addEventListener("pointermove", (e) => {
+			const r = mover.getBoundingClientRect(),
+				u = ((e.clientX - r.left) / r.width) * 2 - 1,
+				v = ((e.clientY - r.top) / r.height) * 2 - 1;
+			over = Math.abs(u) <= 1 && Math.abs(v) <= 1;
+			if (over) {
+				tx = u;
+				ty = v;
+			}
+		});
+		for (const n of ["pointerleave", "pointercancel"])
+			o.addEventListener(n, () => (over = false));
+		o.addEventListener("pointerup", (e) => {
+			if (e.pointerType !== "mouse") over = false;
+		});
+		const loop = (now) => {
+			if (dead) return;
+			const dt = Math.min(0.033, (now - prev) / 1000);
+			prev = now;
+			const t = now / 1000,
+				on = over && !left;
+			let gx = on ? tx : touch ? Math.sin(t * 0.85) * 0.3 : 0,
+				gy = on ? ty : touch ? Math.sin(t * 0.6 + 1) * 0.2 : 0;
+			if (left || reduce) gx = gy = 0;
+			// 스프링: 살짝 관성이 남는 움직임
+			const K = left ? 70 : 95,
+				D = left ? 17 : 13.5;
+			vx += ((gx - x) * K - vx * D) * dt;
+			vy += ((gy - y) * K - vy * D) * dt;
+			x += vx * dt;
+			y += vy * dt;
+			lift += ((on ? 1 : 0) - lift) * 0.09;
+			const q = left ? Math.max(0, 1 - (now - leftAt) / 800) ** 2 : 1,
+				ry = x * 54 * q,
+				rx = -y * 48 * q,
+				px = (d) => -d * Math.tan((ry * Math.PI) / 180),
+				py = (d) => d * Math.tan((rx * Math.PI) / 180);
+			card.style.transform = `translateZ(${lift * 46 * q}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+			sky.style.transform = `translate(${-px(20)}px,${-py(20)}px)`;
+			land.style.transform = `translate(${-px(10)}px,${-py(10) * 0.6}px)`;
+			win.style.setProperty("--sx", -x * 16 + "px");
+			win.style.setProperty("--sy", 6 - y * 16 + "px");
+			light.style.transform = `translate(${x * 34}%,${y * 34 - 8}%)`;
+			requestAnimationFrame(loop);
+		};
+		requestAnimationFrame(loop);
+		const reveal = (d) => {
+			const q = (s) => [...document.querySelectorAll(s)];
+			let list = q(
+				".about-copy > *,.home-feature,.home-section-head,.home-post-row,.archive-summary,.archive-item,#post-container > *",
+			);
+			if (!list.length) list = q("#content-wrapper > *");
+			[...q("#navbar-wrapper,#sidebar"), ...list]
+				.filter((e) => {
+					const r = e.getBoundingClientRect();
+					return r.height && r.bottom > 0 && r.top < innerHeight;
+				})
+				.forEach((e, i) =>
+					e.animate(
+						[
+							{ opacity: 0, translate: "0 1.2rem" },
+							{ opacity: 1, translate: "0 0" },
+						],
+						{
+							delay: target && e.contains(target) ? 300 : d + Math.min(i, 8) * 55,
+							duration: 750,
+							easing: EASE,
+							fill: "backwards",
+						},
+					),
+				);
+		};
+		// 화면에 보이는 프로필 사진을 찾는다. 카드는 이 사진의 자리로 이동한다.
+		const findTarget = () => {
+			const e = document.querySelector(".about-avatar,#sidebar .profile-avatar");
+			if (!e) return null;
+			const r = e.getBoundingClientRect(),
+				seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+			return r.height > 0 && seen > r.height * 0.6 ? e : null;
+		};
+		const leave = async () => {
+			if (left || !ready) return;
+			left = true;
+			document.removeEventListener("keydown", onKeydown);
+			root.classList.remove("site-intro-active");
+			mover.blur();
+			target = findTarget();
+			if (target) target.style.visibility = "hidden";
+			leftAt = performance.now();
+			o.classList.add("is-leaving");
+			if (reduce) {
+				await o.animate([{ opacity: 1 }, { opacity: 0 }], 200).finished;
+				kill();
+				return;
+			}
+			const T = 1250,
+				F = (d, x = {}) => ({ duration: d, easing: FLY, fill: "forwards", ...x }),
+				dir = x < 0 ? -1 : 1;
+			const a = mover.getBoundingClientRect(),
+				b = target?.getBoundingClientRect();
+			bg.animate(
+				[{ opacity: 1 }, { opacity: 0 }],
+				F(700, { delay: 380, easing: "ease-in-out" }),
+			);
+			reveal(560);
+			for (const g of [glow, glow2])
+				g.animate(
+					[{ opacity: 1 }, { opacity: 1.0, offset: 0.35 }, { opacity: 0 }],
+					F(T * 0.9),
+				);
+			if (!target) {
+				spin.animate(
+					[
+						{ transform: "none" },
+						{
+							transform: `translateZ(90px) rotateX(-10deg) rotateY(${dir * 110}deg)`,
+							offset: 0.3,
+						},
+						{
+							transform: `translateZ(-1500px) rotateX(0deg) rotateY(${dir * 360}deg)`,
+						},
+					],
+					F(1150, { easing: "cubic-bezier(.45,0,.4,1)" }),
+				);
+				await mover.animate(
+					[{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }],
+					F(1150, { easing: "linear" }),
+				).finished;
+				kill();
+				return;
+			}
+			// 앞면이 보이지 않는 동안 실제 프로필 사진의 복제본으로 바꾼다
+			const cs = getComputedStyle(target),
+				clone = target.cloneNode(true),
+				W = target.offsetWidth,
+				H = target.offsetHeight,
+				CW = mover.offsetWidth,
+				CH = mover.offsetHeight;
+			Object.assign(clone.style, {
+				position: "absolute",
+				left: 0,
+				top: 0,
+				margin: 0,
+				width: W + "px",
+				height: H + "px",
+				maxWidth: "none",
+				aspectRatio: "auto",
+				visibility: "visible",
+				translate: "none",
+				transformOrigin: "0 0",
+				transform: `scale(${CW / W},${CH / H})`,
+				backfaceVisibility: "hidden",
+				transition: "none",
+			});
+			clone.querySelectorAll("img").forEach((m) => {
+				m.loading = "eager";
+				m.decoding = "sync";
+			});
+			card.append(clone);
+			const ring = document.createElement("span");
+			ring.className = "site-entry-layer site-entry-ring";
+			ring.style.transform = "translateZ(.4px)";
+			card.append(ring);
+			const L = (e, k) => e.animate(k, F(T, { easing: "linear" }));
+			L(clone, [
+				{ opacity: 0 },
+				{ opacity: 0, offset: 0.42 },
+				{ opacity: 1, offset: 0.43 },
+				{ opacity: 1 },
+			]);
+			L(front, [
+				{ opacity: 1 },
+				{ opacity: 1, offset: 0.42 },
+				{ opacity: 0, offset: 0.43 },
+				{ opacity: 0 },
+			]);
+			if (cs.boxShadow !== "none")
+				L(clone, [
+					{ boxShadow: "0 0 0 rgba(180,104,255,0)" },
+					{ boxShadow: "0 0 0 rgba(180,104,255,0)", offset: 0.6 },
+					{ boxShadow: cs.boxShadow },
+				]);
+			L(ring, [
+				{ opacity: 0, padding: "7px" },
+				{ opacity: 0, offset: 0.42 },
+				{ opacity: 1, padding: "7px", offset: 0.43 },
+				{ opacity: 1, padding: "7px", offset: 0.62 },
+				{ opacity: 0, padding: "0px", offset: 0.97 },
+				{ opacity: 0, padding: "0px" },
+			]);
+			for (const e of [slab, ...edges])
+				L(e, [
+					{ opacity: 1 },
+					{ opacity: 1, offset: 0.7 },
+					{ opacity: 0, offset: 0.95 },
+					{ opacity: 0 },
+				]);
+			// 앞으로 나오며 뒤집힌 뒤 사진 자리에 내려앉는다
+			spin.animate(
+				[
+					{ transform: "translateZ(0) rotateX(0) rotateZ(0) rotateY(0)" },
+					{
+						transform: `translateZ(150px) rotateX(-12deg) rotateZ(${dir * -5}deg) rotateY(${dir * 180}deg)`,
+						offset: 0.44,
+					},
+					{
+						transform: `translateZ(0) rotateX(0) rotateZ(0) rotateY(${dir * 360}deg)`,
+					},
+				].map((k, i) => ({
+					...k,
+					easing: i ? "cubic-bezier(.2,.6,.2,1)" : "cubic-bezier(.5,0,.75,.65)",
+				})),
+				{ duration: T, fill: "forwards" },
+			);
+			await mover.animate(
+				[
+					{ transform: "none" },
+					{
+						transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width},${b.height / a.height})`,
 					},
 				],
-				{
-					delay: exitStart,
-					duration: 860,
-					easing: "cubic-bezier(0.18, 0.78, 0.18, 1)",
-					fill: "forwards",
-				},
-			);
-
-			animateElement(
-				wash,
-				[
-					{ opacity: 0, transform: "scale(0.03)" },
-					{ opacity: 0.68, transform: "scale(0.46)", offset: 0.34 },
-					{ opacity: 0.34, transform: "scale(1.18)", offset: 0.72 },
-					{ opacity: 0, transform: "scale(1.68)" },
-				],
-				{
-					delay: exitStart - 80,
-					duration: 1220,
-					easing: "cubic-bezier(0.18, 0.82, 0.18, 1)",
-					fill: "forwards",
-				},
-			);
-
-			animateElement(
-				aura,
-				[
-					{ opacity: 0.78, transform: "scale(1) rotate(0deg)" },
-					{ opacity: 0.92, transform: "scale(1.16) rotate(18deg)", offset: 0.34 },
-					{ opacity: 0.42, transform: "scale(1.72) rotate(82deg)", offset: 0.72 },
-					{ opacity: 0, transform: "scale(2.34) rotate(132deg)" },
-				],
-				{
-					delay: bloomStart,
-					duration: 1700,
-					easing: "cubic-bezier(0.16, 0.84, 0.18, 1)",
-					fill: "forwards",
-				},
-			);
-
-			animateElement(
-				overlay,
-				[
-					{ opacity: 1 },
-					{ opacity: 0.96, offset: 0.3 },
-					{ opacity: 0.42, offset: 0.72 },
-					{ opacity: 0 },
-				],
-				{
-					delay: overlayFadeStart,
-					duration: 720,
-					easing: "cubic-bezier(0.22, 0.72, 0.2, 1)",
-					fill: "forwards",
-				},
-			);
-
-			window.setTimeout(() => {
-				document.documentElement.classList.remove("site-intro-active");
-				overlay.remove();
-				playContentReveal(revealTargets);
-			}, removeAt);
+				F(T, { easing: "cubic-bezier(.62,0,.12,1)" }),
+			).finished;
+			// 정지한 모습이 선명하게 다시 그려질 시간을 준 뒤 실제 사진으로 교체한다
+			await new Promise((r) => setTimeout(r, 60));
+			if (dead) return;
+			// 빛과 테두리는 같은 프레임에 넘기고, 사진의 미세한 선명도 차이만 서서히 잇는다
+			clone.getAnimations().forEach((n) => {
+				if (n.effect.getKeyframes().some((k) => k.boxShadow)) n.cancel();
+			});
+			clone.style.boxShadow = "none";
+			clone.style.borderColor = "transparent";
+			target.style.visibility = "";
+			await mover.animate(
+				[{ opacity: 1 }, { opacity: 0 }],
+				F(300, { easing: "linear" }),
+			).finished;
+			kill();
 		};
-
-		const onKeydown = (event) => {
-			if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
-				event.preventDefault();
-				closeIntro();
-				document.removeEventListener("keydown", onKeydown);
-			}
+		o.addEventListener("click", (e) => {
+			if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 12)
+				return;
+			leave();
+		});
+		const onKeydown = (e) => {
+			if (!["Enter", " ", "Escape"].includes(e.key)) return;
+			e.preventDefault();
+			leave();
 		};
-
-		overlay.addEventListener("click", closeIntro, { once: true });
 		document.addEventListener("keydown", onKeydown);
 	}
 
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initSiteIntro, { once: true });
-	} else {
-		initSiteIntro();
+	// 사이트 안의 링크로 이동할 때는 다음 페이지에서 인트로를 건너뛴다.
+	function markInternalNavigation(event) {
+		const link = event.target?.closest?.("a[href]");
+		if (!link || link.target || link.hasAttribute("download")) return;
+		const to = new URL(link.href, location.href);
+		if (
+			to.origin !== location.origin ||
+			(to.pathname === location.pathname && to.hash)
+		)
+			return;
+		try {
+			sessionStorage.setItem("__serveltInternalNavigation", String(Date.now()));
+		} catch {}
 	}
-
+	if (document.readyState === "loading")
+		document.addEventListener("DOMContentLoaded", initSiteIntro, { once: true });
+	else initSiteIntro();
 	document.addEventListener("click", markInternalNavigation, true);
 })();
 </script>
