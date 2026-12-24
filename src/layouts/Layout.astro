@@ -505,24 +505,63 @@ const bannerOffset =
 				})),
 				{ duration: T, fill: "forwards" },
 			);
-			await mover.animate(
-				[
-					{ transform: "none" },
-					{
-						transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width},${b.height / a.height})`,
-					},
-				],
+			const pathTo = (r) => [
+				{ transform: "none" },
+				{
+					transform: `translate(${r.left + r.width / 2 - a.left - a.width / 2}px,${r.top + r.height / 2 - a.top - a.height / 2}px) scale(${r.width / a.width},${r.height / a.height})`,
+				},
+			];
+			const flight = mover.animate(
+				pathTo(b),
 				F(T, { easing: "cubic-bezier(.62,0,.12,1)" }),
-			).finished;
+			);
+			// 스크롤하면 프로필 사진이 움직이므로, 카드의 도착 지점도 매 프레임 맞춘다
+			let scrolledAt = -1e9,
+				fading = false,
+				seen = b;
+			const onScroll = () => {
+				scrolledAt = performance.now();
+				// 겹쳐 있는 동안 스크롤하면 두 장으로 보이므로 카드를 바로 지운다
+				if (fading) kill();
+			};
+			document.addEventListener("scroll", onScroll, {
+				capture: true,
+				passive: true,
+			});
+			const follow = () => {
+				if (dead || !target.isConnected) {
+					document.removeEventListener("scroll", onScroll, true);
+					if (!dead) kill();
+					return;
+				}
+				const r = target.getBoundingClientRect();
+				if (
+					r.left !== seen.left ||
+					r.top !== seen.top ||
+					r.width !== seen.width ||
+					r.height !== seen.height
+				) {
+					seen = r;
+					flight.effect.setKeyframes(pathTo(r));
+				}
+				requestAnimationFrame(follow);
+			};
+			requestAnimationFrame(follow);
+			await flight.finished;
 			// 정지한 모습이 선명하게 다시 그려질 시간을 준 뒤 실제 사진으로 교체한다
 			await new Promise((r) => setTimeout(r, 60));
 			if (dead) return;
+			if (performance.now() - scrolledAt < 200) {
+				kill();
+				return;
+			}
 			// 빛은 같은 프레임에 넘기고, 사진의 미세한 선명도 차이만 서서히 잇는다
 			clone.getAnimations().forEach((n) => {
 				if (n.effect.getKeyframes().some((k) => k.boxShadow)) n.cancel();
 			});
 			clone.style.boxShadow = "none";
 			target.style.visibility = "";
+			fading = true;
 			await mover.animate(
 				[{ opacity: 1 }, { opacity: 0 }],
 				F(300, { easing: "linear" }),
